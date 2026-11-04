@@ -18,7 +18,7 @@ Fonctionnalites principales:
 
 - API locale: http://localhost/guinea-football-club-api-laravel/public
 - API production (propose): https://api.guineafootballclub.com
-- Documentation API (propose): https://api.guineafootballclub.com/docs
+- Documentation API (Swagger UI) : http://localhost:8000/api/documentation — régénérer avec `php artisan l5-swagger:generate`
 
 Si vous avez deja un domaine de production, remplacez les URLs ci-dessus.
 

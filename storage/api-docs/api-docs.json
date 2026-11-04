@@ -1,0 +1,4842 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API Guinée Football Clubs",
+        "description": "API REST du portail Jaguar Académie Guinée (JAG) et Club Atlético de Colèah : actualités, calendrier, résultats, classements, billetterie, boutique, joueurs et palmarès.\n\nLes routes de lecture sont publiques. Les routes d'écriture exigent un token Sanctum administrateur obtenu via `POST /auth/login` (bouton **Authorize**).",
+        "contact": {
+            "name": "Guinée Football Clubs"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000/api/v1",
+            "description": "API v1"
+        }
+    ],
+    "paths": {
+        "/auth/login": {
+            "post": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Connexion administrateur",
+                "description": "Retourne un token Sanctum pour un compte administrateur. Utilisez-le ensuite via le bouton « Authorize » (Bearer).",
+                "operationId": "8ccd4ea4d2306c85d181431bf182dc78",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "admin@guinee-football.local"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "admin1234"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Connexion réussie",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "token": {
+                                            "type": "string",
+                                            "example": "1|xxxxxxxx"
+                                        },
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Identifiants invalides",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Compte sans droits administrateur",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    }
+                }
+            }
+        },
+        "/auth/me": {
+            "get": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Utilisateur connecté",
+                "description": "Retourne le profil de l'administrateur authentifié.",
+                "operationId": "ca0860f78805381b822239aa8536c810",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "tags": [
+                    "Authentification"
+                ],
+                "summary": "Déconnexion",
+                "description": "Révoque le token courant.",
+                "operationId": "dcc187b6ababa5c40bbf70bcd8e8d576",
+                "responses": {
+                    "200": {
+                        "description": "Déconnecté"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/home": {
+            "get": {
+                "tags": [
+                    "Accueil"
+                ],
+                "summary": "Accueil du portail",
+                "description": "Actualités à la une, prochain match, calendrier et derniers résultats de tous les clubs, en un seul appel.",
+                "operationId": "54d5edf297a0aad407e4e7184df59169",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/HomePortal"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/clubs/{club}/home": {
+            "get": {
+                "tags": [
+                    "Accueil"
+                ],
+                "summary": "Accueil d'un club",
+                "description": "Actualités, prochain match, boutique, joueurs, résultats et palmarès d'un club.",
+                "operationId": "dd114bd7085d1e55d5731aadf54d1993",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/HomeClub"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            }
+        },
+        "/footer": {
+            "get": {
+                "tags": [
+                    "Accueil"
+                ],
+                "summary": "Pied de page (portail)",
+                "description": "Trophées, effectif par club et réseaux sociaux.",
+                "operationId": "4f8c222b7002dd633cacb59d34b7257a",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/FooterData"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/clubs/{club}/footer": {
+            "get": {
+                "tags": [
+                    "Accueil"
+                ],
+                "summary": "Pied de page d'un club",
+                "description": "Trophées, effectif par poste et réseaux sociaux.",
+                "operationId": "18bd9dedc301bf357916e26949d6111e",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/FooterData"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            }
+        },
+        "/clubs": {
+            "get": {
+                "tags": [
+                    "Clubs"
+                ],
+                "summary": "Liste des clubs",
+                "description": "Liste paginée. Utilisez `include=teams` pour inclure les équipes.",
+                "operationId": "16c5aadee1ea10fa24d27ee5e8416659",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Nombre d'éléments par page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Relations à inclure : teams, teams.players, media",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "teams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Club"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Clubs"
+                ],
+                "summary": "Créer un club",
+                "operationId": "65a3c2c4538a204dd5b6fa738fdc302c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "slug",
+                                    "name"
+                                ],
+                                "properties": {
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "hafia-fc"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Hafia FC"
+                                    },
+                                    "acronym": {
+                                        "type": "string",
+                                        "example": "HFC"
+                                    },
+                                    "founded_at": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "1951-01-01"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Conakry"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "logo": {
+                                        "type": "string",
+                                        "format": "uri"
+                                    },
+                                    "hero": {
+                                        "type": "string",
+                                        "format": "uri"
+                                    },
+                                    "primary_color": {
+                                        "type": "string",
+                                        "example": "#CC0000"
+                                    },
+                                    "secondary_color": {
+                                        "type": "string",
+                                        "example": "#8F0000"
+                                    },
+                                    "social": {
+                                        "properties": {
+                                            "facebook": {
+                                                "type": "string"
+                                            },
+                                            "youtube": {
+                                                "type": "string"
+                                            },
+                                            "instagram": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Club"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/clubs/{club}": {
+            "get": {
+                "tags": [
+                    "Clubs"
+                ],
+                "summary": "Détail d'un club",
+                "operationId": "d7ea61438af8da88b79a45d24fa6d9cc",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    },
+                    {
+                        "name": "include",
+                        "in": "query",
+                        "description": "Relations à inclure",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "teams"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Club"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Clubs"
+                ],
+                "summary": "Modifier un club",
+                "description": "Tous les champs sont optionnels.",
+                "operationId": "60a95a451b0a4de0f831d48bc3012f5c",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [],
+                                "properties": {
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "hafia-fc"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Hafia FC"
+                                    },
+                                    "acronym": {
+                                        "type": "string",
+                                        "example": "HFC"
+                                    },
+                                    "founded_at": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "1951-01-01"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Conakry"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    },
+                                    "logo": {
+                                        "type": "string",
+                                        "format": "uri"
+                                    },
+                                    "hero": {
+                                        "type": "string",
+                                        "format": "uri"
+                                    },
+                                    "primary_color": {
+                                        "type": "string",
+                                        "example": "#CC0000"
+                                    },
+                                    "secondary_color": {
+                                        "type": "string",
+                                        "example": "#8F0000"
+                                    },
+                                    "social": {
+                                        "properties": {
+                                            "facebook": {
+                                                "type": "string"
+                                            },
+                                            "youtube": {
+                                                "type": "string"
+                                            },
+                                            "instagram": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "type": "object",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Club"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Clubs"
+                ],
+                "summary": "Supprimer un club",
+                "operationId": "7aaac741daae1d49585270725397595b",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/clubs/{club}/players/{category}": {
+            "get": {
+                "tags": [
+                    "Clubs"
+                ],
+                "summary": "Joueurs d'une catégorie",
+                "description": "Joueurs de l'équipe Cadets, Juniors ou Seniors d'un club.",
+                "operationId": "57c9dcba1f0e0ba92c47951294a6f653",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    },
+                    {
+                        "name": "category",
+                        "in": "path",
+                        "description": "Catégorie",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "cadets",
+                                "juniors",
+                                "seniors"
+                            ],
+                            "example": "seniors"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Player"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/clubs/{club}/actualites": {
+            "get": {
+                "tags": [
+                    "Actualités"
+                ],
+                "summary": "Actualités d'un club",
+                "operationId": "a46540e6b92a616f171ed28ae97d3a83",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/NewsArticle"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/clubs/{club}/calendrier": {
+            "get": {
+                "tags": [
+                    "Matchs"
+                ],
+                "summary": "Calendrier d'un club (matchs à venir)",
+                "operationId": "ed83d7585a341a84b6d56b45d1485097",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ClubMatch"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/clubs/{club}/resultats": {
+            "get": {
+                "tags": [
+                    "Matchs"
+                ],
+                "summary": "Résultats d'un club",
+                "operationId": "6fe8718b97ee5b6881307c5cf6927929",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ClubMatch"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/clubs/{club}/boutique": {
+            "get": {
+                "tags": [
+                    "Boutique"
+                ],
+                "summary": "Produits d'un club",
+                "operationId": "5335a83d4cf214919da925e6ff7839ea",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ShopProduct"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/clubs/{club}/palmares": {
+            "get": {
+                "tags": [
+                    "Palmarès"
+                ],
+                "summary": "Palmarès d'un club",
+                "operationId": "9e40cdf0c5f8f5f32b641e271b9f9ff2",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Palmares"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/clubs/{club}/billets": {
+            "get": {
+                "tags": [
+                    "Billetterie"
+                ],
+                "summary": "Billets des matchs d'un club",
+                "operationId": "28f1b18fd29a7f41edbb9ef5d55b2caf",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/MatchBillets"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/clubs/{club}/classement": {
+            "get": {
+                "tags": [
+                    "Classement"
+                ],
+                "summary": "Classements d'un club",
+                "description": "Un groupe par compétition, catégorie et saison.",
+                "operationId": "14a963de601cd080aeff48d255190c3a",
+                "parameters": [
+                    {
+                        "name": "club",
+                        "in": "path",
+                        "description": "Slug du club",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StandingGroup"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/players": {
+            "get": {
+                "tags": [
+                    "Joueurs"
+                ],
+                "summary": "Liste (joueurs)",
+                "description": "Liste paginée.",
+                "operationId": "419306de9a0c9392fcf8be002cf06d93",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Nombre d'éléments par page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    },
+                    {
+                        "name": "team_id",
+                        "in": "query",
+                        "description": "Filtrer par équipe",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "club_slug",
+                        "in": "query",
+                        "description": "Filtrer par club (slug)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "jag"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Player"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Joueurs"
+                ],
+                "summary": "Créer un joueur",
+                "operationId": "9702f78bc75a3628e015dd2e4e7d8b7a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "team_id",
+                                    "first_name",
+                                    "last_name"
+                                ],
+                                "properties": {
+                                    "team_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "number": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "first_name": {
+                                        "type": "string",
+                                        "example": "Mamadou"
+                                    },
+                                    "last_name": {
+                                        "type": "string",
+                                        "example": "Diallo"
+                                    },
+                                    "date_of_birth": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2009-03-14"
+                                    },
+                                    "position": {
+                                        "type": "string",
+                                        "example": "Gardien"
+                                    },
+                                    "height": {
+                                        "type": "string",
+                                        "example": "1.78 m"
+                                    },
+                                    "photo": {
+                                        "description": "URL ou fichier (multipart/form-data)",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Player"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/players/{id}": {
+            "get": {
+                "tags": [
+                    "Joueurs"
+                ],
+                "summary": "Détail de un joueur",
+                "operationId": "4f6a3c6ef7cf9ea794f538b358f35bdc",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Player"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Joueurs"
+                ],
+                "summary": "Modifier un joueur",
+                "description": "Tous les champs sont optionnels.",
+                "operationId": "86cec014c03b34ec42ab88749d6331ec",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [],
+                                "properties": {
+                                    "team_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "number": {
+                                        "type": "integer",
+                                        "example": 10
+                                    },
+                                    "first_name": {
+                                        "type": "string",
+                                        "example": "Mamadou"
+                                    },
+                                    "last_name": {
+                                        "type": "string",
+                                        "example": "Diallo"
+                                    },
+                                    "date_of_birth": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2009-03-14"
+                                    },
+                                    "position": {
+                                        "type": "string",
+                                        "example": "Gardien"
+                                    },
+                                    "height": {
+                                        "type": "string",
+                                        "example": "1.78 m"
+                                    },
+                                    "photo": {
+                                        "description": "URL ou fichier (multipart/form-data)",
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Player"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Joueurs"
+                ],
+                "summary": "Supprimer un joueur",
+                "operationId": "3cb088b9796e22cd045c8989eb220da2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/news": {
+            "get": {
+                "tags": [
+                    "Actualités"
+                ],
+                "summary": "Liste (actualités)",
+                "description": "Liste paginée.",
+                "operationId": "9aa5159b7768050f6f50a7eddd96a036",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Nombre d'éléments par page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/NewsArticle"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Actualités"
+                ],
+                "summary": "Créer une actualité",
+                "operationId": "aa63f79ef83939c24b6ba7a0aa0b136b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "club_id",
+                                    "slug",
+                                    "title",
+                                    "content",
+                                    "category"
+                                ],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "mon-article"
+                                    },
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "excerpt": {
+                                        "type": "string"
+                                    },
+                                    "content": {
+                                        "type": "string"
+                                    },
+                                    "image": {
+                                        "type": "string"
+                                    },
+                                    "category": {
+                                        "type": "string",
+                                        "example": "Club"
+                                    },
+                                    "published_at": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "is_published": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/NewsArticle"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/news/{id}": {
+            "get": {
+                "tags": [
+                    "Actualités"
+                ],
+                "summary": "Détail de une actualité",
+                "operationId": "5a7da942d62a6d1c6935cbf2b7e47e96",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/NewsArticle"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Actualités"
+                ],
+                "summary": "Modifier une actualité",
+                "description": "Tous les champs sont optionnels.",
+                "operationId": "0847dea4223b2dbc94c0451cb704fee6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "mon-article"
+                                    },
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "excerpt": {
+                                        "type": "string"
+                                    },
+                                    "content": {
+                                        "type": "string"
+                                    },
+                                    "image": {
+                                        "type": "string"
+                                    },
+                                    "category": {
+                                        "type": "string",
+                                        "example": "Club"
+                                    },
+                                    "published_at": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "is_published": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/NewsArticle"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Actualités"
+                ],
+                "summary": "Supprimer une actualité",
+                "operationId": "b956133eb8667eacf4197bc2c3d1a499",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/matches": {
+            "get": {
+                "tags": [
+                    "Matchs"
+                ],
+                "summary": "Liste (matchs)",
+                "description": "Liste paginée.",
+                "operationId": "e8ae286758cc4f54e7a536910cf4d7e8",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Nombre d'éléments par page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ClubMatch"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Matchs"
+                ],
+                "summary": "Créer un match",
+                "operationId": "2d44eb194469313684377d46a4b513ca",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "club_id",
+                                    "category",
+                                    "opponent",
+                                    "competition",
+                                    "match_date",
+                                    "venue",
+                                    "status"
+                                ],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "category": {
+                                        "type": "string",
+                                        "example": "Seniors"
+                                    },
+                                    "opponent": {
+                                        "type": "string"
+                                    },
+                                    "competition": {
+                                        "type": "string"
+                                    },
+                                    "match_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-11-07"
+                                    },
+                                    "match_time": {
+                                        "type": "string",
+                                        "example": "13:30"
+                                    },
+                                    "day_label": {
+                                        "type": "string",
+                                        "example": "J1"
+                                    },
+                                    "venue": {
+                                        "type": "string",
+                                        "example": "Domicile"
+                                    },
+                                    "stadium": {
+                                        "type": "string"
+                                    },
+                                    "is_home": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "scheduled",
+                                            "completed"
+                                        ],
+                                        "example": "scheduled"
+                                    },
+                                    "club_score": {
+                                        "type": "integer"
+                                    },
+                                    "opponent_score": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ClubMatch"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/matches/{id}": {
+            "get": {
+                "tags": [
+                    "Matchs"
+                ],
+                "summary": "Détail de un match",
+                "operationId": "8f49b089cd59bba029754e0d48dd81a3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ClubMatch"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Matchs"
+                ],
+                "summary": "Modifier un match",
+                "description": "Tous les champs sont optionnels.",
+                "operationId": "1f4d48baa9271d32bc26eba843bcd0c5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "category": {
+                                        "type": "string",
+                                        "example": "Seniors"
+                                    },
+                                    "opponent": {
+                                        "type": "string"
+                                    },
+                                    "competition": {
+                                        "type": "string"
+                                    },
+                                    "match_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-11-07"
+                                    },
+                                    "match_time": {
+                                        "type": "string",
+                                        "example": "13:30"
+                                    },
+                                    "day_label": {
+                                        "type": "string",
+                                        "example": "J1"
+                                    },
+                                    "venue": {
+                                        "type": "string",
+                                        "example": "Domicile"
+                                    },
+                                    "stadium": {
+                                        "type": "string"
+                                    },
+                                    "is_home": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "scheduled",
+                                            "completed"
+                                        ],
+                                        "example": "scheduled"
+                                    },
+                                    "club_score": {
+                                        "type": "integer"
+                                    },
+                                    "opponent_score": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ClubMatch"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Matchs"
+                ],
+                "summary": "Supprimer un match",
+                "operationId": "c0a27d5be95576aeefa2e92c044b005f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/standings": {
+            "get": {
+                "tags": [
+                    "Classement"
+                ],
+                "summary": "Liste (classement)",
+                "description": "Liste paginée.",
+                "operationId": "b142e10ce93a5722f398eeabe4436ad8",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Nombre d'éléments par page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/StandingEntry"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Classement"
+                ],
+                "summary": "Créer une ligne de classement",
+                "operationId": "d0a23c51bbdf02145814ecf37e8cfa49",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "club_id",
+                                    "competition",
+                                    "category",
+                                    "season",
+                                    "position",
+                                    "team_name",
+                                    "points"
+                                ],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "competition": {
+                                        "type": "string"
+                                    },
+                                    "category": {
+                                        "type": "string",
+                                        "example": "Seniors"
+                                    },
+                                    "season": {
+                                        "type": "string",
+                                        "example": "2025/2026"
+                                    },
+                                    "position": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "team_name": {
+                                        "type": "string"
+                                    },
+                                    "played": {
+                                        "type": "integer"
+                                    },
+                                    "wins": {
+                                        "type": "integer"
+                                    },
+                                    "draws": {
+                                        "type": "integer"
+                                    },
+                                    "losses": {
+                                        "type": "integer"
+                                    },
+                                    "goals_for": {
+                                        "type": "integer"
+                                    },
+                                    "goals_against": {
+                                        "type": "integer"
+                                    },
+                                    "points": {
+                                        "type": "integer"
+                                    },
+                                    "is_club": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StandingEntry"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/standings/{id}": {
+            "get": {
+                "tags": [
+                    "Classement"
+                ],
+                "summary": "Détail de une ligne de classement",
+                "operationId": "9b06bf37374b42129de49de4acf676c2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StandingEntry"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Classement"
+                ],
+                "summary": "Modifier une ligne de classement",
+                "description": "Tous les champs sont optionnels.",
+                "operationId": "6668bca460c02671592ee2351754a701",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "competition": {
+                                        "type": "string"
+                                    },
+                                    "category": {
+                                        "type": "string",
+                                        "example": "Seniors"
+                                    },
+                                    "season": {
+                                        "type": "string",
+                                        "example": "2025/2026"
+                                    },
+                                    "position": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "team_name": {
+                                        "type": "string"
+                                    },
+                                    "played": {
+                                        "type": "integer"
+                                    },
+                                    "wins": {
+                                        "type": "integer"
+                                    },
+                                    "draws": {
+                                        "type": "integer"
+                                    },
+                                    "losses": {
+                                        "type": "integer"
+                                    },
+                                    "goals_for": {
+                                        "type": "integer"
+                                    },
+                                    "goals_against": {
+                                        "type": "integer"
+                                    },
+                                    "points": {
+                                        "type": "integer"
+                                    },
+                                    "is_club": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StandingEntry"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Classement"
+                ],
+                "summary": "Supprimer une ligne de classement",
+                "operationId": "5c496df8885a6a4cda2f26d422a8fe5e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/products": {
+            "get": {
+                "tags": [
+                    "Boutique"
+                ],
+                "summary": "Liste (boutique)",
+                "description": "Liste paginée.",
+                "operationId": "e2863338b85ffae934b47f07873a299b",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Nombre d'éléments par page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ShopProduct"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Boutique"
+                ],
+                "summary": "Créer un produit",
+                "operationId": "2901cab55a864475cf9befe914c35123",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "club_id",
+                                    "slug",
+                                    "name_fr",
+                                    "name_en",
+                                    "category",
+                                    "price",
+                                    "image"
+                                ],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "jag-home-jersey"
+                                    },
+                                    "name_fr": {
+                                        "type": "string"
+                                    },
+                                    "name_en": {
+                                        "type": "string"
+                                    },
+                                    "category": {
+                                        "type": "string",
+                                        "example": "jerseys"
+                                    },
+                                    "price": {
+                                        "type": "string",
+                                        "example": "150 000 GNF"
+                                    },
+                                    "image": {
+                                        "type": "string"
+                                    },
+                                    "is_new": {
+                                        "type": "boolean"
+                                    },
+                                    "is_sale": {
+                                        "type": "boolean"
+                                    },
+                                    "old_price": {
+                                        "type": "string"
+                                    },
+                                    "rating": {
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "reviews": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ShopProduct"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/products/{id}": {
+            "get": {
+                "tags": [
+                    "Boutique"
+                ],
+                "summary": "Détail de un produit",
+                "operationId": "2b5b53f841396d143520375a28c0c593",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ShopProduct"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Boutique"
+                ],
+                "summary": "Modifier un produit",
+                "description": "Tous les champs sont optionnels.",
+                "operationId": "eab1aa67d1158d040ae012b144d207f6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "jag-home-jersey"
+                                    },
+                                    "name_fr": {
+                                        "type": "string"
+                                    },
+                                    "name_en": {
+                                        "type": "string"
+                                    },
+                                    "category": {
+                                        "type": "string",
+                                        "example": "jerseys"
+                                    },
+                                    "price": {
+                                        "type": "string",
+                                        "example": "150 000 GNF"
+                                    },
+                                    "image": {
+                                        "type": "string"
+                                    },
+                                    "is_new": {
+                                        "type": "boolean"
+                                    },
+                                    "is_sale": {
+                                        "type": "boolean"
+                                    },
+                                    "old_price": {
+                                        "type": "string"
+                                    },
+                                    "rating": {
+                                        "type": "integer",
+                                        "example": 5
+                                    },
+                                    "reviews": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "is_active": {
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/ShopProduct"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Boutique"
+                ],
+                "summary": "Supprimer un produit",
+                "operationId": "b82067f1f88b4c6207ec423aab07128f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/palmares": {
+            "get": {
+                "tags": [
+                    "Palmarès"
+                ],
+                "summary": "Liste (palmarès)",
+                "description": "Liste paginée.",
+                "operationId": "7b5e780081748d8349e797bfdd454ef6",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Nombre d'éléments par page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Palmares"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Palmarès"
+                ],
+                "summary": "Créer une distinction",
+                "operationId": "c301f6479e5fb13205dc3922605d91d4",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "club_id",
+                                    "competition",
+                                    "year",
+                                    "rank"
+                                ],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "competition": {
+                                        "type": "string"
+                                    },
+                                    "year": {
+                                        "type": "integer",
+                                        "example": 2025
+                                    },
+                                    "rank": {
+                                        "type": "string",
+                                        "example": "1er"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Palmares"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/palmares/{id}": {
+            "get": {
+                "tags": [
+                    "Palmarès"
+                ],
+                "summary": "Détail de une distinction",
+                "operationId": "5a9e467d838abe411e43dd2037131805",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Palmares"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Palmarès"
+                ],
+                "summary": "Modifier une distinction",
+                "description": "Tous les champs sont optionnels.",
+                "operationId": "64207629f5866b19f2788e070b8f7998",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [],
+                                "properties": {
+                                    "club_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "competition": {
+                                        "type": "string"
+                                    },
+                                    "year": {
+                                        "type": "integer",
+                                        "example": 2025
+                                    },
+                                    "rank": {
+                                        "type": "string",
+                                        "example": "1er"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Palmares"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Palmarès"
+                ],
+                "summary": "Supprimer une distinction",
+                "operationId": "e4ac590b068585f5a862c0a4f3364ee6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/tickets": {
+            "get": {
+                "tags": [
+                    "Billetterie"
+                ],
+                "summary": "Liste (billetterie)",
+                "description": "Liste paginée.",
+                "operationId": "8edeaf312ccc96558ec865745de1ce0f",
+                "parameters": [
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Nombre d'éléments par page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/MatchTicket"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Billetterie"
+                ],
+                "summary": "Créer une catégorie de billet",
+                "operationId": "eba3d4f8b963c6a48ebc6fa8fc06235e",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "club_match_id",
+                                    "type",
+                                    "price",
+                                    "available",
+                                    "total"
+                                ],
+                                "properties": {
+                                    "club_match_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "example": "Tribune"
+                                    },
+                                    "price": {
+                                        "type": "string",
+                                        "example": "50 000 GNF"
+                                    },
+                                    "available": {
+                                        "type": "integer",
+                                        "example": 120
+                                    },
+                                    "total": {
+                                        "type": "integer",
+                                        "example": 500
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MatchTicket"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/tickets/{id}": {
+            "get": {
+                "tags": [
+                    "Billetterie"
+                ],
+                "summary": "Détail de une catégorie de billet",
+                "operationId": "3a80b1b17bd7b74187c7573a85f1fbd4",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MatchTicket"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Billetterie"
+                ],
+                "summary": "Modifier une catégorie de billet",
+                "description": "Tous les champs sont optionnels.",
+                "operationId": "8030c8abe8e24eef6e6eb058c5a1d2fb",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [],
+                                "properties": {
+                                    "club_match_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "example": "Tribune"
+                                    },
+                                    "price": {
+                                        "type": "string",
+                                        "example": "50 000 GNF"
+                                    },
+                                    "available": {
+                                        "type": "integer",
+                                        "example": 120
+                                    },
+                                    "total": {
+                                        "type": "integer",
+                                        "example": 500
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Modifié",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MatchTicket"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Billetterie"
+                ],
+                "summary": "Supprimer une catégorie de billet",
+                "operationId": "5aeee399be63c9319dfbdcb18988e3d7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/media": {
+            "get": {
+                "tags": [
+                    "Médias"
+                ],
+                "summary": "Liste des médias",
+                "description": "Filtrable par entité liée.",
+                "operationId": "cd2872e89a95c6c2dd5adaa521e3cafb",
+                "parameters": [
+                    {
+                        "name": "mediable_type",
+                        "in": "query",
+                        "description": "Type d'entité",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "club",
+                                "player"
+                            ],
+                            "example": "club"
+                        }
+                    },
+                    {
+                        "name": "mediable_id",
+                        "in": "query",
+                        "description": "Identifiant de l'entité",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Media"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Médias"
+                ],
+                "summary": "Ajouter un média",
+                "operationId": "09fc07345e74895f684ba447326c6d2b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "mediable_type",
+                                    "mediable_id",
+                                    "url"
+                                ],
+                                "properties": {
+                                    "mediable_type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "club",
+                                            "player"
+                                        ],
+                                        "example": "club"
+                                    },
+                                    "mediable_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "type": {
+                                        "type": "string",
+                                        "example": "photo"
+                                    },
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "url": {
+                                        "type": "string",
+                                        "format": "uri"
+                                    },
+                                    "meta": {
+                                        "type": "object"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Créé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/Media"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Erreur de validation"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/media/{id}": {
+            "delete": {
+                "tags": [
+                    "Médias"
+                ],
+                "summary": "Supprimer un média",
+                "operationId": "c52048b501a846e5c06a4e5a47039fb2",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Identifiant du média",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Supprimé"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable"
+                    },
+                    "401": {
+                        "description": "Non authentifié (token Sanctum manquant ou invalide)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Accès refusé (compte non administrateur)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "BilletInfo": {
+                "description": "Billet disponible (vue club)",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "example": "Tribune"
+                    },
+                    "prix": {
+                        "type": "string",
+                        "example": "50 000 GNF"
+                    },
+                    "disponible": {
+                        "type": "integer",
+                        "example": 120
+                    },
+                    "total": {
+                        "type": "integer",
+                        "example": 500
+                    }
+                },
+                "type": "object"
+            },
+            "Club": {
+                "description": "Club (identité, couleurs, réseaux sociaux, statistiques)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "jag"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Jaguar Académie Guinée"
+                    },
+                    "acronym": {
+                        "type": "string",
+                        "example": "JAG",
+                        "nullable": true
+                    },
+                    "founded_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-08-28T00:00:00.000000Z",
+                        "nullable": true
+                    },
+                    "city": {
+                        "type": "string",
+                        "example": "Conakry, Guinée",
+                        "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description_en": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "logo": {
+                        "type": "string",
+                        "example": "/images/jag-logo.png",
+                        "nullable": true
+                    },
+                    "hero": {
+                        "type": "string",
+                        "example": "/images/jag-hero.png",
+                        "nullable": true
+                    },
+                    "primary_color": {
+                        "type": "string",
+                        "example": "#CC0000",
+                        "nullable": true
+                    },
+                    "secondary_color": {
+                        "type": "string",
+                        "example": "#8F0000",
+                        "nullable": true
+                    },
+                    "social": {
+                        "properties": {
+                            "facebook": {
+                                "type": "string"
+                            },
+                            "youtube": {
+                                "type": "string"
+                            },
+                            "instagram": {
+                                "type": "string"
+                            }
+                        },
+                        "type": "object",
+                        "nullable": true
+                    },
+                    "stats": {
+                        "properties": {
+                            "teams_count": {
+                                "type": "integer",
+                                "example": 3
+                            },
+                            "players_count": {
+                                "type": "integer",
+                                "example": 6
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "teams": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Team"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ClubBrief": {
+                "description": "Résumé d'un club",
+                "properties": {
+                    "slug": {
+                        "type": "string",
+                        "example": "jag"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "acronym": {
+                        "type": "string",
+                        "example": "JAG",
+                        "nullable": true
+                    },
+                    "logo": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "primary_color": {
+                        "type": "string",
+                        "example": "#CC0000",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ClubMatch": {
+                "description": "Match (format public)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-11-07"
+                    },
+                    "heure": {
+                        "type": "string",
+                        "example": "13:30",
+                        "nullable": true
+                    },
+                    "journee": {
+                        "type": "string",
+                        "example": "J1",
+                        "nullable": true
+                    },
+                    "adversaire": {
+                        "type": "string",
+                        "example": "Satellite FC"
+                    },
+                    "competition": {
+                        "type": "string",
+                        "example": "Ligue des Académies"
+                    },
+                    "lieu": {
+                        "type": "string",
+                        "enum": [
+                            "Domicile",
+                            "Extérieur"
+                        ],
+                        "example": "Domicile"
+                    },
+                    "stade": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "categorie": {
+                        "type": "string",
+                        "example": "Seniors"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "scheduled",
+                            "completed"
+                        ],
+                        "example": "scheduled"
+                    },
+                    "scoreClub": {
+                        "type": "integer",
+                        "example": 2,
+                        "nullable": true
+                    },
+                    "scoreAdv": {
+                        "type": "integer",
+                        "example": 1,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "FooterData": {
+                "description": "Données du pied de page",
+                "properties": {
+                    "trophies": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "competition": {
+                                    "type": "string"
+                                },
+                                "count": {
+                                    "type": "integer"
+                                },
+                                "titles": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "squad": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "title": {
+                                    "type": "string",
+                                    "example": "Gardien"
+                                },
+                                "club": {
+                                    "type": "string",
+                                    "nullable": true
+                                },
+                                "players": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "number": {
+                                                "type": "integer",
+                                                "nullable": true
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "social": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "club": {
+                                    "type": "string"
+                                },
+                                "links": {
+                                    "type": "object"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "clubs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClubBrief"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "HomeClub": {
+                "description": "Données de l'accueil d'un club",
+                "properties": {
+                    "club": {
+                        "$ref": "#/components/schemas/Club"
+                    },
+                    "featured_news": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewsArticle"
+                        }
+                    },
+                    "next_match": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ClubMatch"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "upcoming_matches": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClubMatch"
+                        }
+                    },
+                    "latest_results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClubMatch"
+                        }
+                    },
+                    "products": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShopProduct"
+                        }
+                    },
+                    "players": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Player"
+                        }
+                    },
+                    "palmares": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Palmares"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "HomePortal": {
+                "description": "Données de l'accueil du portail",
+                "properties": {
+                    "clubs": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Club"
+                        }
+                    },
+                    "featured_news": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NewsArticle"
+                        }
+                    },
+                    "next_match": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/ClubMatch"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "upcoming_matches": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClubMatch"
+                        }
+                    },
+                    "latest_results": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ClubMatch"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "MatchBillets": {
+                "description": "Billetterie d'un match",
+                "properties": {
+                    "matchId": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "adversaire": {
+                        "type": "string"
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date"
+                    },
+                    "competition": {
+                        "type": "string"
+                    },
+                    "stade": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "categorie": {
+                        "type": "string"
+                    },
+                    "billets": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BilletInfo"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "MatchTicket": {
+                "description": "Catégorie de billet d'un match",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "club_match_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "type": {
+                        "type": "string",
+                        "example": "Tribune"
+                    },
+                    "price": {
+                        "type": "string",
+                        "example": "50 000 GNF"
+                    },
+                    "available": {
+                        "type": "integer",
+                        "example": 120
+                    },
+                    "total": {
+                        "type": "integer",
+                        "example": 500
+                    }
+                },
+                "type": "object"
+            },
+            "Media": {
+                "description": "Média (photo, vidéo)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "type": {
+                        "type": "string",
+                        "example": "photo",
+                        "nullable": true
+                    },
+                    "title": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "meta": {
+                        "type": "object",
+                        "nullable": true
+                    },
+                    "mediable_type": {
+                        "type": "string",
+                        "enum": [
+                            "club",
+                            "player"
+                        ],
+                        "example": "club"
+                    },
+                    "mediable_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "Message": {
+                "description": "Message d'erreur",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Identifiants invalides."
+                    }
+                },
+                "type": "object"
+            },
+            "NewsArticle": {
+                "description": "Actualité (format public)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "titre": {
+                        "type": "string",
+                        "example": "Nouveau maillot domicile 25/26 dévoilé"
+                    },
+                    "contenu": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": "string",
+                        "example": "/images/jag-hero.png",
+                        "nullable": true
+                    },
+                    "datePublication": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-04-10",
+                        "nullable": true
+                    },
+                    "categorie": {
+                        "type": "string",
+                        "example": "Club"
+                    }
+                },
+                "type": "object"
+            },
+            "Palmares": {
+                "description": "Distinction du palmarès",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "club_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "competition": {
+                        "type": "string",
+                        "example": "Coupe Rusal"
+                    },
+                    "annee": {
+                        "type": "integer",
+                        "example": 2005
+                    },
+                    "rang": {
+                        "type": "string",
+                        "example": "1er"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "Player": {
+                "description": "Joueur",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "number": {
+                        "type": "integer",
+                        "example": 10,
+                        "nullable": true
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "example": "Mamadou"
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "example": "Diallo"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "example": "Mamadou Diallo"
+                    },
+                    "date_of_birth": {
+                        "type": "string",
+                        "example": "2009-03-14",
+                        "nullable": true
+                    },
+                    "position": {
+                        "type": "string",
+                        "example": "Gardien",
+                        "nullable": true
+                    },
+                    "height": {
+                        "type": "string",
+                        "example": "1.78 m",
+                        "nullable": true
+                    },
+                    "photo": {
+                        "description": "URL absolue de la photo",
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "team_id": {
+                        "type": "integer",
+                        "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ShopProduct": {
+                "description": "Produit de la boutique",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "properties": {
+                            "fr": {
+                                "type": "string",
+                                "example": "Maillot domicile 25/26"
+                            },
+                            "en": {
+                                "type": "string",
+                                "example": "Home jersey 25/26"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "jerseys"
+                    },
+                    "price": {
+                        "type": "string",
+                        "example": "150 000 GNF"
+                    },
+                    "image": {
+                        "type": "string",
+                        "example": "/images/shop/jag-jersey.jpg"
+                    },
+                    "isNew": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "isSale": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "oldPrice": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "rating": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "reviews": {
+                        "type": "integer",
+                        "example": 12
+                    }
+                },
+                "type": "object"
+            },
+            "StandingEntry": {
+                "description": "Ligne de classement",
+                "properties": {
+                    "position": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "equipe": {
+                        "type": "string",
+                        "example": "JAG"
+                    },
+                    "joues": {
+                        "type": "integer",
+                        "example": 10,
+                        "nullable": true
+                    },
+                    "victoires": {
+                        "type": "integer",
+                        "example": 7,
+                        "nullable": true
+                    },
+                    "nuls": {
+                        "type": "integer",
+                        "example": 2,
+                        "nullable": true
+                    },
+                    "defaites": {
+                        "type": "integer",
+                        "example": 1,
+                        "nullable": true
+                    },
+                    "butsPour": {
+                        "type": "integer",
+                        "example": 20,
+                        "nullable": true
+                    },
+                    "butsContre": {
+                        "type": "integer",
+                        "example": 8,
+                        "nullable": true
+                    },
+                    "gd": {
+                        "type": "integer",
+                        "example": 12,
+                        "nullable": true
+                    },
+                    "points": {
+                        "type": "integer",
+                        "example": 23
+                    },
+                    "isClub": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "StandingGroup": {
+                "description": "Classement d'une compétition",
+                "properties": {
+                    "competition": {
+                        "type": "string",
+                        "example": "Ligue des Académies"
+                    },
+                    "categorie": {
+                        "type": "string",
+                        "example": "Seniors"
+                    },
+                    "saison": {
+                        "type": "string",
+                        "example": "2025/2026"
+                    },
+                    "entrees": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StandingEntry"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "Team": {
+                "description": "Équipe d'un club (catégorie)",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "club_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "JAG Seniors"
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "Cadets",
+                            "Juniors",
+                            "Seniors"
+                        ],
+                        "example": "Seniors"
+                    },
+                    "coach": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "players": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Player"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "User": {
+                "description": "Utilisateur administrateur",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Admin"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "admin@guinee-football.local"
+                    },
+                    "is_admin": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Token retourné par POST /auth/login",
+                "bearerFormat": "Sanctum token",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Authentification",
+            "description": "Connexion des administrateurs (Sanctum)."
+        },
+        {
+            "name": "Accueil",
+            "description": "Agrégats pour les pages d'accueil et le footer."
+        },
+        {
+            "name": "Clubs",
+            "description": "Clubs, équipes et effectifs."
+        },
+        {
+            "name": "Actualités",
+            "description": "Articles et actualités."
+        },
+        {
+            "name": "Matchs",
+            "description": "Calendrier et résultats."
+        },
+        {
+            "name": "Classement",
+            "description": "Classements par compétition."
+        },
+        {
+            "name": "Boutique",
+            "description": "Produits de la boutique officielle."
+        },
+        {
+            "name": "Palmarès",
+            "description": "Distinctions et trophées."
+        },
+        {
+            "name": "Billetterie",
+            "description": "Billets par match."
+        },
+        {
+            "name": "Joueurs",
+            "description": "Joueurs et photos."
+        },
+        {
+            "name": "Médias",
+            "description": "Photos et vidéos liées aux clubs ou joueurs."
+        }
+    ]
+}

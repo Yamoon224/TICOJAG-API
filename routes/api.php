@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\ClubController;
 use App\Http\Controllers\Api\V1\ClubMatchController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\NewsArticleController;
 use App\Http\Controllers\Api\V1\ShopProductController;
@@ -31,6 +32,11 @@ Route::prefix('v1')->group(function (): void {
         Route::post('media', [MediaController::class, 'store']);
         Route::delete('media/{media}', [MediaController::class, 'destroy']);
     });
+
+    Route::get('home', [HomeController::class, 'portal']);
+    Route::get('clubs/{club}/home', [HomeController::class, 'club']);
+    Route::get('footer', [HomeController::class, 'footer']);
+    Route::get('clubs/{club}/footer', [HomeController::class, 'footer']);
 
     Route::apiResource('clubs', ClubController::class)->only(['index', 'show']);
     Route::get('clubs/{club}/players/{category}', [ClubController::class, 'playersByCategory']);
