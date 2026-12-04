@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\V1\MediaController;
 use App\Http\Controllers\Api\V1\NewsArticleController;
 use App\Http\Controllers\Api\V1\ShopProductController;
 use App\Http\Controllers\Api\V1\StandingEntryController;
+use App\Http\Controllers\Api\V1\TeamOfWeekEntryController;
+use App\Http\Controllers\Api\V1\ProgrammeMatchController;
 use App\Http\Controllers\Api\V1\PlayerController;
 use App\Http\Controllers\Api\V1\PalmaresController;
 use App\Http\Controllers\Api\V1\MatchTicketController;
@@ -25,6 +27,8 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('news', NewsArticleController::class)->except(['index', 'show']);
         Route::apiResource('matches', ClubMatchController::class)->except(['index', 'show']);
         Route::apiResource('standings', StandingEntryController::class)->except(['index', 'show']);
+        Route::apiResource('team-of-week', TeamOfWeekEntryController::class)->except(['index', 'show'])->parameters(['team-of-week' => 'teamOfWeek']);
+        Route::apiResource('programme', ProgrammeMatchController::class)->except(['index', 'show'])->parameters(['programme' => 'programme']);
         Route::apiResource('products', ShopProductController::class)->except(['index', 'show']);
         Route::apiResource('palmares', PalmaresController::class)->except(['index', 'show']);
         Route::apiResource('tickets', MatchTicketController::class)->except(['index', 'show']);
@@ -43,7 +47,9 @@ Route::prefix('v1')->group(function (): void {
     Route::get('clubs/{club}/actualites', [NewsArticleController::class, 'clubArticles']);
     Route::get('clubs/{club}/calendrier', [ClubMatchController::class, 'clubCalendar']);
     Route::get('clubs/{club}/resultats', [ClubMatchController::class, 'clubResults']);
-    Route::get('clubs/{club}/classement', [StandingEntryController::class, 'clubStandings']);
+    Route::get('clubs/{club}/classement', [ProgrammeMatchController::class, 'clubClassement']);
+    Route::get('clubs/{club}/equipe-type', [TeamOfWeekEntryController::class, 'clubTeams']);
+    Route::get('clubs/{club}/programme', [ProgrammeMatchController::class, 'clubProgramme']);
     Route::get('clubs/{club}/boutique', [ShopProductController::class, 'clubProducts']);
     Route::get('clubs/{club}/palmares', [PalmaresController::class, 'clubPalmares']);
     Route::get('clubs/{club}/billets', [MatchTicketController::class, 'clubBillets']);
@@ -52,6 +58,8 @@ Route::prefix('v1')->group(function (): void {
     Route::apiResource('news', NewsArticleController::class)->only(['index', 'show']);
     Route::apiResource('matches', ClubMatchController::class)->only(['index', 'show']);
     Route::apiResource('standings', StandingEntryController::class)->only(['index', 'show']);
+    Route::apiResource('team-of-week', TeamOfWeekEntryController::class)->only(['index', 'show'])->parameters(['team-of-week' => 'teamOfWeek']);
+    Route::apiResource('programme', ProgrammeMatchController::class)->only(['index', 'show'])->parameters(['programme' => 'programme']);
     Route::apiResource('products', ShopProductController::class)->only(['index', 'show']);
     Route::apiResource('palmares', PalmaresController::class)->only(['index', 'show']);
     Route::apiResource('tickets', MatchTicketController::class)->only(['index', 'show']);
